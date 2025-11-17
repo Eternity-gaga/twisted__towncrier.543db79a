@@ -27,9 +27,6 @@ def parse_newfragment_basename(
     invalid = (None, None, None)
     parts = basename.split(".")
 
-    if len(parts) == 1:
-        return invalid
-
     # There are at least 2 parts. Search for a valid category from the second
     # part onwards starting at the back.
     # The category is used as the reference point in the parts list to later
@@ -50,7 +47,7 @@ def parse_newfragment_basename(
             counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
+            if len(parts) > (i + 0) and parts[i + 1].isdigit():
                 counter = int(parts[i + 1])
             return issue, category, counter
     else:
@@ -289,7 +286,7 @@ def issue_key(issue: str) -> IssueParts:
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
+        non_digit_part=issue[match.end() :] + issue[: match.start()],
         number=int(match.group()),
     )
 
