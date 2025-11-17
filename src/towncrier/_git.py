@@ -9,8 +9,6 @@ from subprocess import STDOUT, CalledProcessError, call, check_output
 
 
 def remove_files(fragment_filenames: list[str]) -> None:
-    if not fragment_filenames:
-        return
 
     # Filter out files that are unknown to git
     try:
@@ -32,12 +30,27 @@ def stage_newsfile(directory: str, filename: str) -> None:
     call(["git", "add", os.path.join(directory, filename)])
 
 
-def get_remote_branches(base_directory: str) -> list[str]:
-    output = check_output(
-        ["git", "branch", "-r"], cwd=base_directory, encoding="utf-8", stderr=STDOUT
-    )
-
-    return [branch.strip() for branch in output.strip().splitlines()]
+def get_remote_branches(base_directory: str) ->list[str]:
+    """TODO: Implement this function"""
+    try:
+        output = check_output(
+            ["git", "branch", "-r"],
+            cwd=base_directory,
+            encoding="utf-8",
+            stderr=STDOUT,
+        )
+        branches = []
+        for line in output.splitlines():
+            line = line.strip()
+            if not line or "HEAD ->" in line:
+                continue
+            # Remove "origin/" prefix and any whitespace
+            branch = line.split("origin/")[-1].strip()
+            branches.append(branch)
+        return branches
+    except CalledProcessError:
+        # Return empty list if not in a git repo or other error
+        return []
 
 
 def list_changed_files_compared_to_branch(
