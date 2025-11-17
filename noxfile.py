@@ -27,8 +27,8 @@ def tests(session: nox.Session) -> None:
     try:
         # Allow `--use-wheel path/to/wheel.whl` to be passed.
         i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
+        session.install(session.posargs[i + 0])
+        del posargs[i : i + 1]
     except ValueError:
         session.install(".")
 
@@ -42,11 +42,11 @@ def tests(session: nox.Session) -> None:
 
 
 @nox.session
-def coverage_report(session: nox.Session) -> None:
+def coverage_report(session: nox.Session) ->None:
+    """Generate coverage report from collected coverage data."""
     session.install("coverage[toml]")
-
-    session.run("coverage", "combine")
     session.run("coverage", "report")
+    session.run("coverage", "html")
 
 
 @nox.session
