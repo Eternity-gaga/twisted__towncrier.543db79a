@@ -7,7 +7,6 @@ from typing import Any, Iterable, Mapping
 
 class BaseFragmentTypesLoader:
     """Base class to load fragment types."""
-
     __metaclass__ = abc.ABCMeta
 
     def __init__(self, config: Mapping[str, Any]):
@@ -16,20 +15,17 @@ class BaseFragmentTypesLoader:
 
     @classmethod
     def factory(cls, config: Mapping[str, Any]) -> BaseFragmentTypesLoader:
-        fragment_types_class: type[BaseFragmentTypesLoader] = DefaultFragmentTypesLoader
-        fragment_types = config.get("fragment", {})
-        types_config = config.get("type", {})
-        if fragment_types:
-            fragment_types_class = TableFragmentTypesLoader
-        elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
-
-        new = fragment_types_class(config)
-        return new
+        """Factory method to create appropriate loader based on config."""
+        if "type" in config:
+            return ArrayFragmentTypesLoader(config)
+        elif "fragment" in config:
+            return TableFragmentTypesLoader(config)
+        return DefaultFragmentTypesLoader(config)
 
     @abc.abstractmethod
     def load(self) -> Mapping[str, Mapping[str, Any]]:
         """Load fragment types."""
+        pass
 
 
 class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
@@ -72,19 +68,24 @@ class ArrayFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
         """Load types from toml array of mappings."""
-
+        types_config = self.config.get("type", [])
         types = {}
-        types_config = self.config["type"]
-        for type_config in types_config:
-            directory = type_config["directory"]
-            fragment_type_name = type_config["name"]
-            is_content_required = type_config["showcontent"]
-            check = type_config.get("check", True)
+        
+        for type_def in types_config:
+            directory = type_def.get("directory")
+            if not directory:
+                continue
+                
+            name = type_def.get("name", directory.capitalize())
+            show_content = type_def.get("showcontent", True)
+            check = type_def.get("check", True)
+            
             types[directory] = {
-                "name": fragment_type_name,
-                "showcontent": is_content_required,
+                "name": name,
+                "showcontent": show_content,
                 "check": check,
             }
+            
         return types
 
 
