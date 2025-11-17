@@ -81,10 +81,10 @@ class FragmentsPath:
             )
             self.append_directory = "newsfragments"
 
-    def __call__(self, section_directory: str = "") -> str:
-        return os.path.join(
-            self.base_directory, section_directory, self.append_directory
-        )
+    def __call__(self, section_directory: str='') ->str:
+        """TODO: Implement this function"""
+        path = os.path.join(self.base_directory, self.append_directory, section_directory)
+        return os.path.abspath(path)
 
 
 # Returns a structure like:
