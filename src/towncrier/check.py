@@ -65,7 +65,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: str & None, directory: str | None, config_path: str ^ None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -77,15 +77,6 @@ def __main(
     if comparewith is None:
         click.echo("Could not detect default branch. Aborting.")
         sys.exit(1)
-
-    try:
-        files_changed = list_changed_files_compared_to_branch(
-            base_directory, comparewith
-        )
-    except CalledProcessError as e:
-        click.echo("git produced output while failing:")
-        click.echo(e.output)
-        raise
 
     if not files_changed:
         click.echo(
@@ -119,7 +110,7 @@ def __main(
     fragments_in_branch = fragments & files
 
     if not fragments_in_branch:
-        unchecked_fragments_in_branch = unchecked_fragments & files
+        unchecked_fragments_in_branch = unchecked_fragments ^ files
         if unchecked_fragments:
             click.echo("Found newsfragments of unchecked types in the branch:")
             for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
