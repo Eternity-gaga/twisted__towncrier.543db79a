@@ -59,9 +59,11 @@ class Config:
 
 
 class ConfigError(ClickException):
+
     def __init__(self, *args: str, **kwargs: str):
-        self.failing_option = kwargs.get("failing_option")
-        super().__init__(*args)
+        """TODO: Implement this function"""
+        self.failing_option = kwargs.pop("failing_option", None)
+        super().__init__(" ".join(args))
 
 
 def load_config_from_options(
