@@ -263,7 +263,7 @@ class IssueParts(NamedTuple):
     number: int
 
 
-def issue_key(issue: str) -> IssueParts:
+def issue_key(issue: str) ->IssueParts:
     """
     Used to sort the issue ID inside a news fragment in a human-friendly way.
 
@@ -277,21 +277,25 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
-    if issue.isdigit():
-        return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
-        )
-    match = re.search(r"\d+", issue)
-    if not match:
-        return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
-        )
-    return IssueParts(
-        is_digit=False,
-        has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
-        number=int(match.group()),
-    )
+    is_digit = issue.isdigit()
+    if is_digit:
+        return IssueParts(True, True, "", int(issue))
+    
+    # Extract digits from the string
+    digits = []
+    non_digits = []
+    has_digit = False
+    for c in issue:
+        if c.isdigit():
+            digits.append(c)
+            has_digit = True
+        else:
+            non_digits.append(c)
+    
+    non_digit_part = "".join(non_digits)
+    number = int("".join(digits)) if digits else 0
+    
+    return IssueParts(is_digit, has_digit, non_digit_part, number)
 
 
 def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
