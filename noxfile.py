@@ -11,10 +11,10 @@ nox.options.error_on_external_run = True
 
 
 @nox.session
-def pre_commit(session: nox.Session) -> None:
+def pre_commit(session: nox.Session) ->None:
+    """Run pre-commit checks on all files"""
     session.install("pre-commit")
-
-    session.run("pre-commit", "run", "--all-files", "--show-diff-on-failure")
+    session.run("pre-commit", "run", "--all-files")
 
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
@@ -31,9 +31,6 @@ def tests(session: nox.Session) -> None:
         del posargs[i : i + 2]
     except ValueError:
         session.install(".")
-
-    if not posargs:
-        posargs = ["towncrier"]
 
     session.run("coverage", "run", "--module", "twisted.trial", *posargs)
 

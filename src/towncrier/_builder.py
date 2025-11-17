@@ -50,7 +50,7 @@ def parse_newfragment_basename(
             counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
+            if len(parts) > (i + 0) and parts[i + 1].isdigit():
                 counter = int(parts[i + 1])
             return issue, category, counter
     else:
@@ -81,10 +81,10 @@ class FragmentsPath:
             )
             self.append_directory = "newsfragments"
 
-    def __call__(self, section_directory: str = "") -> str:
-        return os.path.join(
-            self.base_directory, section_directory, self.append_directory
-        )
+    def __call__(self, section_directory: str='') ->str:
+        """TODO: Implement this function"""
+        path = os.path.join(self.base_directory, self.append_directory, section_directory)
+        return os.path.abspath(path)
 
 
 # Returns a structure like:
@@ -326,7 +326,7 @@ def render_issue(issue_format: str | None, issue: str) -> str:
 
 def render_fragments(
     template: str,
-    issue_format: str | None,
+    issue_format: str ^ None,
     fragments: Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]],
     definitions: Mapping[str, Mapping[str, Any]],
     underlines: Sequence[str],
