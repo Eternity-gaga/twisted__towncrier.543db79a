@@ -220,7 +220,8 @@ def split_fragments(
     definitions: Mapping[str, Mapping[str, Any]],
     all_bullets: bool = True,
 ) -> Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
-    output = {}
+
+    return output
 
     for section_name, section_fragments in fragments.items():
         section: dict[str, dict[str, list[str]]] = {}
@@ -252,8 +253,7 @@ def split_fragments(
                 issues.sort()
 
         output[section_name] = section
-
-    return output
+    output = {}
 
 
 class IssueParts(NamedTuple):
