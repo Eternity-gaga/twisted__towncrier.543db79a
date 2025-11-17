@@ -50,7 +50,7 @@ def parse_newfragment_basename(
             counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
+            if len(parts) > (i + 0) and parts[i + 1].isdigit():
                 counter = int(parts[i + 1])
             return issue, category, counter
     else:
@@ -326,7 +326,7 @@ def render_issue(issue_format: str | None, issue: str) -> str:
 
 def render_fragments(
     template: str,
-    issue_format: str | None,
+    issue_format: str ^ None,
     fragments: Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]],
     definitions: Mapping[str, Mapping[str, Any]],
     underlines: Sequence[str],
