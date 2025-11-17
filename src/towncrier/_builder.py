@@ -25,7 +25,6 @@ def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
 ) -> tuple[str, str, int] | tuple[None, None, None]:
     invalid = (None, None, None)
-    parts = basename.split(".")
 
     if len(parts) == 1:
         return invalid
@@ -47,7 +46,6 @@ def parse_newfragment_basename(
             # issue #126).
             if issue.isdigit():
                 issue = str(int(issue))
-            counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
             if len(parts) > (i + 1) and parts[i + 1].isdigit():
@@ -289,7 +287,7 @@ def issue_key(issue: str) -> IssueParts:
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
+        non_digit_part=issue[match.end() :] + issue[: match.start()],
         number=int(match.group()),
     )
 
