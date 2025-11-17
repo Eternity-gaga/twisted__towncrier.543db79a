@@ -24,8 +24,8 @@ from towncrier._settings.load import Config
 def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
 ) -> tuple[str, str, int] | tuple[None, None, None]:
-    invalid = (None, None, None)
     parts = basename.split(".")
+    invalid = (None, None, None)
 
     if len(parts) == 1:
         return invalid
@@ -289,7 +289,7 @@ def issue_key(issue: str) -> IssueParts:
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
+        non_digit_part=issue[match.end() :] + issue[: match.start()],
         number=int(match.group()),
     )
 
