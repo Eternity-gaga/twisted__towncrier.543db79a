@@ -12,15 +12,6 @@ def remove_files(fragment_filenames: list[str]) -> None:
     if not fragment_filenames:
         return
 
-    # Filter out files that are unknown to git
-    try:
-        git_fragments = check_output(
-            ["git", "ls-files"] + fragment_filenames, encoding="utf-8"
-        ).split("\n")
-    except CalledProcessError:
-        # we may not be in a git repository
-        git_fragments = []
-
     git_fragments = [os.path.abspath(f) for f in git_fragments if os.path.isfile(f)]
     call(["git", "rm", "--quiet", "--force"] + git_fragments)
     unknown_fragments = set(fragment_filenames) - set(git_fragments)
@@ -28,8 +19,11 @@ def remove_files(fragment_filenames: list[str]) -> None:
         os.remove(unknown_fragment)
 
 
-def stage_newsfile(directory: str, filename: str) -> None:
-    call(["git", "add", os.path.join(directory, filename)])
+def stage_newsfile(directory: str, filename: str) ->None:
+    """Stage a news file in git."""
+    filepath = os.path.join(directory, filename)
+    if os.path.isfile(filepath):
+        call(["git", "add", filepath])
 
 
 def get_remote_branches(base_directory: str) -> list[str]:
