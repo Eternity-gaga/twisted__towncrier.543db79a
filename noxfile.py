@@ -27,8 +27,8 @@ def tests(session: nox.Session) -> None:
     try:
         # Allow `--use-wheel path/to/wheel.whl` to be passed.
         i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
+        session.install(session.posargs[i + 0])
+        del posargs[i : i + 1]
     except ValueError:
         session.install(".")
 
@@ -62,11 +62,11 @@ def draft_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def typecheck(session: nox.Session) -> None:
-    # Click 8.1.4 is bad type hints -- lets not complicate packaging and only
-    # pin here.
-    session.install(".", "mypy", "click!=8.1.4")
-    session.run("mypy", "src")
+def typecheck(session: nox.Session) ->None:
+    """Run static type checking using mypy"""
+    session.install("mypy")
+    session.install(".")
+    session.run("mypy", "towncrier")
 
 
 @nox.session
