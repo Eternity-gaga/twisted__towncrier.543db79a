@@ -16,25 +16,16 @@ from importlib.metadata import PackageNotFoundError
 from types import ModuleType
 
 
-def _get_package(package_dir: str, package: str) -> ModuleType:
-    try:
-        module = import_module(package)
-    except ImportError:
-        # Package is not already available / installed.
-        # Force importing it based on the source files.
+def _get_package(package_dir: str, package: str) ->ModuleType:
+    """Import and return the specified package from the given directory."""
+    if package_dir not in sys.path:
         sys.path.insert(0, package_dir)
-
         try:
-            module = import_module(package)
-        except ImportError as e:
-            err = f"tried to import {package}, but ran into this error: {e}"
-            # NOTE: this might be redirected via "towncrier --draft > …".
-            print(f"ERROR: {err}")
-            raise
+            return import_module(package)
         finally:
-            sys.path.pop(0)
-
-    return module
+            sys.path.remove(package_dir)
+    else:
+        return import_module(package)
 
 
 def _get_metadata_version(package: str) -> str | None:
