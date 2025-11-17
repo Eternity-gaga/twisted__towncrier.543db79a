@@ -18,7 +18,7 @@ from ._git import get_remote_branches, list_changed_files_compared_to_branch
 from ._settings import config_option_help, load_config_from_options
 
 
-def _get_default_compare_branch(branches: Container[str]) -> str | None:
+def _get_default_compare_branch(branches: Container[str]) -> None | str:
     if "origin/main" in branches:
         return "origin/main"
     if "origin/master" in branches:
@@ -77,15 +77,6 @@ def __main(
     if comparewith is None:
         click.echo("Could not detect default branch. Aborting.")
         sys.exit(1)
-
-    try:
-        files_changed = list_changed_files_compared_to_branch(
-            base_directory, comparewith
-        )
-    except CalledProcessError as e:
-        click.echo("git produced output while failing:")
-        click.echo(e.output)
-        raise
 
     if not files_changed:
         click.echo(
