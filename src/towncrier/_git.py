@@ -40,14 +40,13 @@ def get_remote_branches(base_directory: str) -> list[str]:
     return [branch.strip() for branch in output.strip().splitlines()]
 
 
-def list_changed_files_compared_to_branch(
-    base_directory: str, compare_with: str
-) -> list[str]:
+def list_changed_files_compared_to_branch(base_directory: str, compare_with:
+    str) ->list[str]:
+    """TODO: Implement this function"""
     output = check_output(
-        ["git", "diff", "--name-only", compare_with + "..."],
+        ["git", "diff", "--name-only", compare_with],
         cwd=base_directory,
         encoding="utf-8",
         stderr=STDOUT,
     )
-
-    return output.strip().splitlines()
+    return [f.strip() for f in output.strip().splitlines() if f.strip()]
