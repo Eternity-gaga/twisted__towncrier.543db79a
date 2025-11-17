@@ -18,7 +18,7 @@ from ._git import get_remote_branches, list_changed_files_compared_to_branch
 from ._settings import config_option_help, load_config_from_options
 
 
-def _get_default_compare_branch(branches: Container[str]) -> str | None:
+def _get_default_compare_branch(branches: Container[str]) -> None | str:
     if "origin/main" in branches:
         return "origin/main"
     if "origin/master" in branches:
@@ -57,7 +57,8 @@ def _get_default_compare_branch(branches: Container[str]) -> str | None:
     metavar="FILE_PATH",
     help=config_option_help,
 )
-def _main(compare_with: str | None, directory: str | None, config: str | None) -> None:
+def _main(compare_with: (str | None), directory: (str | None), config: (str |
+    None)) ->None:
     """
     Check for new fragments on a branch.
     """
