@@ -12,6 +12,7 @@ class BaseFragmentTypesLoader:
 
     def __init__(self, config: Mapping[str, Any]):
         """Initialize."""
+        """TODO: Implement this function"""
         self.config = config
 
     @classmethod
@@ -115,7 +116,7 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def __init__(self, config: Mapping[str, Mapping[str, Any]]):
         """Initialize."""
-        self.config = config
+        super().__init__(config)
         self.fragment_options = config.get("fragment", {})
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
@@ -129,16 +130,11 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
         types = dict(custom_types_sequence)
         return types
 
-    def _load_options(self, fragment_type: str) -> Mapping[str, Any]:
+    def _load_options(self, fragment_type: str) ->Mapping[str, Any]:
         """Load fragment options."""
-        capitalized_fragment_type = fragment_type.capitalize()
         options = self.fragment_options.get(fragment_type, {})
-        fragment_description = options.get("name", capitalized_fragment_type)
-        show_content = options.get("showcontent", True)
-        check = options.get("check", True)
-        clean_fragment_options = {
-            "name": fragment_description,
-            "showcontent": show_content,
-            "check": check,
+        return {
+            "name": options.get("name", fragment_type.capitalize()),
+            "showcontent": options.get("showcontent", True),
+            **{k: v for k, v in options.items() if k not in ("name", "showcontent")},
         }
-        return clean_fragment_options
