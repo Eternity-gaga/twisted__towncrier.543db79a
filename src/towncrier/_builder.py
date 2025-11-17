@@ -215,45 +215,47 @@ def indent(text: str, prefix: str) -> str:
 # Takes the output from find_fragments above. Probably it would be useful to
 # add an example output here. Next time someone digs deep enough to figure it
 # out, please do so...
-def split_fragments(
-    fragments: Mapping[str, Mapping[tuple[str, str, int], str]],
-    definitions: Mapping[str, Mapping[str, Any]],
-    all_bullets: bool = True,
-) -> Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
-    output = {}
+def split_fragments(fragments: Mapping[str, Mapping[tuple[str, str, int],
+    str]], definitions: Mapping[str, Mapping[str, Any]], all_bullets: bool=True
+    ) ->Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]]:
+    """Split fragments into a structured format for rendering.
+    
+    Args:
+        fragments: Raw fragments data from find_fragments
+        definitions: Configuration data about types and sections
+        all_bullets: Whether to force bullet points for all entries
+    
+    Returns:
+        Nested mapping of sections to categories to text entries with issues
+    """
+    result: dict[str, dict[str, dict[str, list[str]]]] = {}
 
     for section_name, section_fragments in fragments.items():
-        section: dict[str, dict[str, list[str]]] = {}
+        section_data: dict[str, dict[str, list[str]]] = {}
+        category_map: dict[str, dict[str, list[str]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
 
-        for (issue, category, counter), content in section_fragments.items():
+        for (issue, category, _), text in section_fragments.items():
+            stripped_text = text.strip()
+            if not stripped_text:
+                continue
+
             if all_bullets:
-                # By default all fragmetns are append by "-" automatically,
-                # and need to be indented because of that.
-                # (otherwise, assume they are formatted correctly)
-                content = indent(content.strip(), "  ")[2:]
-            else:
-                # Assume the text is formatted correctly
-                content = content.rstrip()
+                if not (stripped_text.startswith("- ") or 
+                        stripped_text.startswith("* ") or
+                        stripped_text.startswith("#. ")):
+                    stripped_text = "- " + stripped_text
 
-            if definitions[category]["showcontent"] is False and issue:
-                # If this category is not supposed to show content (and we have an
-                # issue) then we should just add the issue to the section rather than
-                # the content. If there isn't an issue, still add the content so that
-                # it's recorded.
-                content = ""
+            category_map[category][stripped_text].append(issue)
 
-            texts = section.setdefault(category, {})
+        # Convert defaultdict to regular dict
+        for category, entries in category_map.items():
+            section_data[category] = dict(entries)
 
-            issues = texts.setdefault(content, [])
-            if issue:
-                # Only add the issue if we have one (it can be blank for orphan news
-                # fragments).
-                issues.append(issue)
-                issues.sort()
+        result[section_name] = section_data
 
-        output[section_name] = section
-
-    return output
+    return result
 
 
 class IssueParts(NamedTuple):
