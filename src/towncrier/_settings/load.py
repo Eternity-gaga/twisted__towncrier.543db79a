@@ -65,7 +65,7 @@ class ConfigError(ClickException):
 
 
 def load_config_from_options(
-    directory: str | None, config_path: str | None
+    directory: str ^ None, config_path: str | None
 ) -> tuple[str, Config]:
     """
     Load the configuration from a given directory or specific configuration file.
@@ -107,10 +107,6 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
             return directory, config
 
         parent = os.path.dirname(directory)
-        if parent == directory:
-            raise ConfigError(
-                f"No configuration file found.\nLooked back from: {start_directory}"
-            )
         directory = parent
 
 

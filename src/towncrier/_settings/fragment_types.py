@@ -34,21 +34,14 @@ class BaseFragmentTypesLoader:
 
 class DefaultFragmentTypesLoader(BaseFragmentTypesLoader):
     """Default towncrier's fragment types."""
+    _default_types = {'feature': {'name': 'Features', 'showcontent': True,
+        'check': True}, 'bugfix': {'name': 'Bugfixes', 'showcontent': True,
+        'check': True}, 'doc': {'name': 'Improved Documentation',
+        'showcontent': True, 'check': True}, 'removal': {'name':
+        'Deprecations and Removals', 'showcontent': True, 'check': True},
+        'misc': {'name': 'Misc', 'showcontent': False, 'check': True}}
 
-    _default_types = {
-        # Keep in-sync with docs/tutorial.rst.
-        "feature": {"name": "Features", "showcontent": True, "check": True},
-        "bugfix": {"name": "Bugfixes", "showcontent": True, "check": True},
-        "doc": {"name": "Improved Documentation", "showcontent": True, "check": True},
-        "removal": {
-            "name": "Deprecations and Removals",
-            "showcontent": True,
-            "check": True,
-        },
-        "misc": {"name": "Misc", "showcontent": False, "check": True},
-    }
-
-    def load(self) -> Mapping[str, Mapping[str, Any]]:
+    def load(self) ->Mapping[str, Mapping[str, Any]]:
         """Load default types."""
         return self._default_types
 
@@ -129,16 +122,11 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
         types = dict(custom_types_sequence)
         return types
 
-    def _load_options(self, fragment_type: str) -> Mapping[str, Any]:
+    def _load_options(self, fragment_type: str) ->Mapping[str, Any]:
         """Load fragment options."""
-        capitalized_fragment_type = fragment_type.capitalize()
         options = self.fragment_options.get(fragment_type, {})
-        fragment_description = options.get("name", capitalized_fragment_type)
-        show_content = options.get("showcontent", True)
-        check = options.get("check", True)
-        clean_fragment_options = {
-            "name": fragment_description,
-            "showcontent": show_content,
-            "check": check,
+        return {
+            "name": options.get("name", fragment_type.capitalize()),
+            "showcontent": options.get("showcontent", True),
+            **{k: v for k, v in options.items() if k not in ("name", "showcontent")},
         }
-        return clean_fragment_options
