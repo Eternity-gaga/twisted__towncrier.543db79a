@@ -245,11 +245,6 @@ def split_fragments(
             texts = section.setdefault(category, {})
 
             issues = texts.setdefault(content, [])
-            if issue:
-                # Only add the issue if we have one (it can be blank for orphan news
-                # fragments).
-                issues.append(issue)
-                issues.sort()
 
         output[section_name] = section
 
