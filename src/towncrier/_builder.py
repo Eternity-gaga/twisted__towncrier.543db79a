@@ -206,6 +206,7 @@ def indent(text: str, prefix: str) -> str:
 
     # Based on Python 3's textwrap.indent
     def prefixed_lines() -> Iterator[str]:
+        """Yield lines with prefix added to non-empty lines."""
         for line in text.splitlines(True):
             yield (prefix + line if line.strip() else line)
 
