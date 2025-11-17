@@ -31,7 +31,8 @@ else:
     from importlib import resources
 
 
-def _get_date() -> str:
+def _get_date() ->str:
+    """Return the current date in ISO format (YYYY-MM-DD) as a string."""
     return date.today().isoformat()
 
 
