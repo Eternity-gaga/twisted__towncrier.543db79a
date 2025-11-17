@@ -15,17 +15,14 @@ class BaseFragmentTypesLoader:
         self.config = config
 
     @classmethod
-    def factory(cls, config: Mapping[str, Any]) -> BaseFragmentTypesLoader:
-        fragment_types_class: type[BaseFragmentTypesLoader] = DefaultFragmentTypesLoader
-        fragment_types = config.get("fragment", {})
-        types_config = config.get("type", {})
-        if fragment_types:
-            fragment_types_class = TableFragmentTypesLoader
-        elif types_config:
-            fragment_types_class = ArrayFragmentTypesLoader
-
-        new = fragment_types_class(config)
-        return new
+    def factory(cls, config: Mapping[str, Any]) ->BaseFragmentTypesLoader:
+        """TODO: Implement this function"""
+        if "type" in config:
+            return ArrayFragmentTypesLoader(config)
+        elif "fragment" in config:
+            return TableFragmentTypesLoader(config)
+        else:
+            return DefaultFragmentTypesLoader(config)
 
     @abc.abstractmethod
     def load(self) -> Mapping[str, Mapping[str, Any]]:
@@ -129,16 +126,11 @@ class TableFragmentTypesLoader(BaseFragmentTypesLoader):
         types = dict(custom_types_sequence)
         return types
 
-    def _load_options(self, fragment_type: str) -> Mapping[str, Any]:
+    def _load_options(self, fragment_type: str) ->Mapping[str, Any]:
         """Load fragment options."""
-        capitalized_fragment_type = fragment_type.capitalize()
         options = self.fragment_options.get(fragment_type, {})
-        fragment_description = options.get("name", capitalized_fragment_type)
-        show_content = options.get("showcontent", True)
-        check = options.get("check", True)
-        clean_fragment_options = {
-            "name": fragment_description,
-            "showcontent": show_content,
-            "check": check,
+        return {
+            "name": options.get("name", fragment_type.capitalize()),
+            "showcontent": options.get("showcontent", True),
+            **{k: v for k, v in options.items() if k not in ("name", "showcontent")},
         }
-        return clean_fragment_options
