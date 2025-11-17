@@ -16,9 +16,22 @@ from typing import Any
 
 if sys.version_info < (3, 10):
     # Compatibility shim for newline parameter to write_text, added in 3.10
-    def _newline_write_text(path: Path, content: str, **kwargs: Any) -> None:
-        with path.open("w", **kwargs) as strm:  # pragma: no branch
-            strm.write(content)
+    def _newline_write_text(path: Path, content: str, **kwargs: Any) ->None:
+        """TODO: Implement this function"""
+        encoding = kwargs.pop("encoding", None)
+        newline = kwargs.pop("newline", None)
+    
+        if kwargs:
+            raise TypeError(f"got an unexpected keyword argument '{next(iter(kwargs))}'")
+    
+        mode = "w"
+        if newline is not None:
+            if "b" in mode:
+                raise ValueError("newline is universal in binary mode")
+            mode = "wb"
+    
+        with path.open(mode, encoding=encoding, newline=newline) as f:
+            f.write(content)
 
 else:
 
