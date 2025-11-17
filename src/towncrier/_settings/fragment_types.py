@@ -72,19 +72,24 @@ class ArrayFragmentTypesLoader(BaseFragmentTypesLoader):
 
     def load(self) -> Mapping[str, Mapping[str, Any]]:
         """Load types from toml array of mappings."""
-
+        types_config = self.config.get("type", [])
         types = {}
-        types_config = self.config["type"]
-        for type_config in types_config:
-            directory = type_config["directory"]
-            fragment_type_name = type_config["name"]
-            is_content_required = type_config["showcontent"]
-            check = type_config.get("check", True)
+        
+        for type_def in types_config:
+            directory = type_def.get("directory")
+            if not directory:
+                continue
+                
+            name = type_def.get("name", directory.capitalize())
+            show_content = type_def.get("showcontent", True)
+            check = type_def.get("check", True)
+            
             types[directory] = {
-                "name": fragment_type_name,
-                "showcontent": is_content_required,
+                "name": name,
+                "showcontent": show_content,
                 "check": check,
             }
+            
         return types
 
 
