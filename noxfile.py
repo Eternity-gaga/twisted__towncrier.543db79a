@@ -24,14 +24,6 @@ def tests(session: nox.Session) -> None:
     session.install("Twisted", "coverage[toml]")
     posargs = list(session.posargs)
 
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
     if not posargs:
         posargs = ["towncrier"]
 
@@ -50,9 +42,10 @@ def coverage_report(session: nox.Session) -> None:
 
 
 @nox.session
-def check_newsfragment(session: nox.Session) -> None:
+def check_newsfragment(session: nox.Session) ->None:
+    """Check that news fragments exist and are valid."""
     session.install(".")
-    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/trunk")
+    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/HEAD")
 
 
 @nox.session
