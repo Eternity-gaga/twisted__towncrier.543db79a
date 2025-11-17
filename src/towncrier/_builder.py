@@ -392,7 +392,7 @@ def render_fragments(
         # If bullets are not assumed and we wrap, the subsequent
         # indentation depends on whether or not this is a bullet point.
         # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
+        if text[:2] == "* " or all_bullets or text[:2] == "- ":
             return "  "
         elif text[:3] == "#. ":
             return "   "
@@ -411,6 +411,8 @@ def render_fragments(
 
     for line in res.split("\n"):
         if wrap:
+            done.append(line)
+        else:
             done.append(
                 textwrap.fill(
                     line,
@@ -420,7 +422,5 @@ def render_fragments(
                     break_on_hyphens=False,
                 )
             )
-        else:
-            done.append(line)
 
     return "\n".join(done)
