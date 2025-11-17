@@ -43,7 +43,6 @@ def append_to_newsfile(
     if *single_file* is True, add it to an existing file, otherwise create a
     fresh one.
     """
-    news_file = Path(directory) / filename
 
     header, prev_body = _figure_out_existing_content(
         news_file, start_string, single_file
@@ -80,10 +79,6 @@ def _figure_out_existing_content(
         # Per-release news files always start empty.
         # Non-existent files have no existing content.
         return "", ""
-
-    content = Path(news_file).read_text(encoding="utf-8")
-
-    t = content.split(start_string, 1)
     if len(t) == 2:
         return f"{t[0].rstrip()}\n\n{start_string}\n", t[1].lstrip()
 

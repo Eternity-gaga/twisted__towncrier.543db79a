@@ -11,10 +11,10 @@ nox.options.error_on_external_run = True
 
 
 @nox.session
-def pre_commit(session: nox.Session) -> None:
+def pre_commit(session: nox.Session) ->None:
+    """Run pre-commit checks on all files"""
     session.install("pre-commit")
-
-    session.run("pre-commit", "run", "--all-files", "--show-diff-on-failure")
+    session.run("pre-commit", "run", "--all-files")
 
 
 # Keep list in-sync with ci.yml/test-linux & pyproject.toml
@@ -56,9 +56,10 @@ def check_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def draft_newsfragment(session: nox.Session) -> None:
+def draft_newsfragment(session: nox.Session) ->None:
+    """Create a new news fragment file for changes."""
     session.install(".")
-    session.run("python", "-m", "towncrier.build", "--draft")
+    session.run("python", "-m", "towncrier", "--draft")
 
 
 @nox.session
