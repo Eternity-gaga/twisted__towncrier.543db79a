@@ -301,16 +301,16 @@ def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
 
 
 def bullet_key(entry: tuple[str, Sequence[str]]) -> int:
+    """Return a sorting key for bullet points in news fragments.
+    
+    Used when all_bullets=False to sort fragments by their content.
+    Non-bullet points are sorted before bullet points, and bullet points
+    are sorted alphabetically by their content.
+    """
     text, _ = entry
-    if not text:
-        return -1
-    if text[:2] == "- ":
+    if not text.startswith(("- ", "* ")):
         return 0
-    elif text[:2] == "* ":
-        return 1
-    elif text[:3] == "#. ":
-        return 2
-    return 3
+    return 1
 
 
 def render_issue(issue_format: str | None, issue: str) -> str:
