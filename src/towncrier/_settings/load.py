@@ -114,18 +114,18 @@ def traverse_for_config(path: str | None) -> tuple[str, Config]:
         directory = parent
 
 
-def load_config(directory: str) -> Config | None:
-    towncrier_toml = os.path.join(directory, "towncrier.toml")
-    pyproject_toml = os.path.join(directory, "pyproject.toml")
-
-    if os.path.exists(towncrier_toml):
-        config_file = towncrier_toml
-    elif os.path.exists(pyproject_toml):
-        config_file = pyproject_toml
-    else:
+def load_config(directory: str) ->(Config | None):
+    """TODO: Implement this function"""
+    config_path = os.path.join(directory, "pyproject.toml")
+    if not os.path.isfile(config_path):
         return None
-
-    return load_config_from_file(directory, config_file)
+    
+    try:
+        return load_config_from_file(directory, config_path)
+    except ConfigError:
+        raise
+    except Exception as e:
+        raise ConfigError(f"Failed to read configuration file: {e}")
 
 
 def load_config_from_file(directory: str, config_file: str) -> Config:
