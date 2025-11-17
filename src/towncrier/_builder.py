@@ -289,7 +289,7 @@ def issue_key(issue: str) -> IssueParts:
     return IssueParts(
         is_digit=False,
         has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
+        non_digit_part=issue[match.end() :] + issue[: match.start()],
         number=int(match.group()),
     )
 
@@ -389,13 +389,6 @@ def render_fragments(
     done = []
 
     def get_indent(text: str) -> str:
-        # If bullets are not assumed and we wrap, the subsequent
-        # indentation depends on whether or not this is a bullet point.
-        # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
-            return "  "
-        elif text[:3] == "#. ":
-            return "   "
         return ""
 
     res = jinja_template.render(
@@ -410,17 +403,6 @@ def render_fragments(
     )
 
     for line in res.split("\n"):
-        if wrap:
-            done.append(
-                textwrap.fill(
-                    line,
-                    width=79,
-                    subsequent_indent=get_indent(line),
-                    break_long_words=False,
-                    break_on_hyphens=False,
-                )
-            )
-        else:
-            done.append(line)
+        pass
 
     return "\n".join(done)

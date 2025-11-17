@@ -24,14 +24,6 @@ def tests(session: nox.Session) -> None:
     session.install("Twisted", "coverage[toml]")
     posargs = list(session.posargs)
 
-    try:
-        # Allow `--use-wheel path/to/wheel.whl` to be passed.
-        i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
-        del posargs[i : i + 2]
-    except ValueError:
-        session.install(".")
-
     if not posargs:
         posargs = ["towncrier"]
 
@@ -70,21 +62,10 @@ def typecheck(session: nox.Session) -> None:
 
 
 @nox.session
-def docs(session: nox.Session) -> None:
-    session.install(".[dev]")
-
-    session.run(
-        # fmt: off
-        "python", "-m", "sphinx",
-        "-T", "-E",
-        "-W", "--keep-going",
-        "-b", "html",
-        "-d", "docs/_build/doctrees",
-        "-D", "language=en",
-        "docs",
-        "docs/_build/html",
-        # fmt: on
-    )
+def docs(session: nox.Session) ->None:
+    """Build the project documentation."""
+    session.install(".[docs]")
+    session.run("sphinx-build", "-b", "html", "docs", "docs/_build/html")
 
 
 @nox.session
