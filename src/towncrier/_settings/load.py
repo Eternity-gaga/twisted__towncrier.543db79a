@@ -141,87 +141,88 @@ atexit.register(_file_manager.close)
 
 
 def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
-    if "towncrier" not in (config.get("tool") or {}):
-        raise ConfigError("No [tool.towncrier] section.", failing_option="all")
+    """Parse TOML configuration and return a Config object."""
+    # Get the towncrier config which might be under [tool.towncrier]
+    towncrier_config = config.get("tool", {}).get("towncrier", config)
 
-    config = config["tool"]["towncrier"]
-    parsed_data = {}
+    # Required fields
+    try:
+        sections = towncrier_config["section"]
+        template = towncrier_config["template"]
+        start_string = towncrier_config["start_string"]
+    except KeyError as e:
+        raise ConfigError(f"Missing required configuration option: {e.args[0]}")
 
-    # Check for misspelt options.
-    for typo, correct in [
-        ("singlefile", "single_file"),
-    ]:
-        if config.get(typo):
-            raise ConfigError(
-                f"`{typo}` is not a valid option. Did you mean `{correct}`?",
-                failing_option=typo,
-            )
-
-    # Process options.
-    for field in dataclasses.fields(Config):
-        if field.name in ("sections", "types", "template"):
-            # Skip these options, they are processed later.
-            continue
-        if field.name in config:
-            #  Interestingly, the __future__ annotation turns the type into a string.
-            if field.type in ("bool", bool):
-                if not isinstance(config[field.name], bool):
-                    raise ConfigError(
-                        f"`{field.name}` option must be boolean: false or true.",
-                        failing_option=field.name,
-                    )
-            parsed_data[field.name] = config[field.name]
-
-    # Process 'section'.
-    sections = {}
-    if "section" in config:
-        for x in config["section"]:
-            sections[x.get("name", "")] = x["path"]
+    # Process template which can be either a string or a package:resource format
+    if isinstance(template, str):
+        if re_resource_template.match(template):
+            pkg, file = template.split(":", 1)
+            if not _pkg_file_exists(pkg, file):
+                raise ConfigError(f"Template file '{file}' not found in package '{pkg}'")
+    elif isinstance(template, list) and len(template) == 2:
+        template = tuple(template)
     else:
-        sections[""] = ""
-    parsed_data["sections"] = sections
+        raise ConfigError(
+            "Template must be either a string or a list of two strings (package and file)"
+        )
 
-    # Process 'types'.
-    fragment_types_loader = ft.BaseFragmentTypesLoader.factory(config)
-    parsed_data["types"] = fragment_types_loader.load()
+    # Process types configuration
+    types = towncrier_config.get("types", ft.DEFAULT_TYPES)
 
-    # Process 'template'.
-    markdown_file = Path(config.get("filename", "")).suffix == ".md"
-    template = config.get("template", "towncrier:default")
-    if re_resource_template.match(template):
-        package, resource = template.split(":", 1)
-        if not Path(resource).suffix:
-            resource += ".md" if markdown_file else ".rst"
+    # Process package and package_dir
+    package = towncrier_config.get("package", "")
+    package_dir = towncrier_config.get("package_dir", ".")
 
-        if not _pkg_file_exists(package, resource):
-            if _pkg_file_exists(package + ".templates", resource):
-                package += ".templates"
-            else:
-                raise ConfigError(
-                    f"'{package}' does not have a template named '{resource}'.",
-                    failing_option="template",
-                )
-        template = (package, resource)
-    else:
-        template = os.path.join(base_path, template)
-        if not os.path.isfile(template):
-            raise ConfigError(
-                f"The template file '{template}' does not exist.",
-                failing_option="template",
-            )
+    # Process file/directory configuration
+    filename = towncrier_config.get("filename", "NEWS.rst")
+    directory = towncrier_config.get("directory")
+    single_file = towncrier_config.get("single_file", True)
 
-    parsed_data["template"] = template
+    # Process version and name
+    version = towncrier_config.get("version")
+    name = towncrier_config.get("name", "")
 
-    # Process 'start_string'.
+    # Process formatting options
+    title_format = towncrier_config.get("title_format", "")
+    issue_format = towncrier_config.get("issue_format")
+    underlines = towncrier_config.get("underlines", ("=", "-", "~"))
+    wrap = towncrier_config.get("wrap", False)
+    all_bullets = towncrier_config.get("all_bullets", True)
+    orphan_prefix = towncrier_config.get("orphan_prefix", "+")
 
-    start_string = config.get("start_string", "")
-    if not start_string:
-        start_string_template = "<!-- {} -->\n" if markdown_file else ".. {}\n"
-        start_string = start_string_template.format("towncrier release notes start")
-    parsed_data["start_string"] = start_string
+    # Process file creation options
+    create_eof_newline = towncrier_config.get("create_eof_newline", True)
+    create_add_extension = towncrier_config.get("create_add_extension", True)
 
-    # Return the parsed config.
-    return Config(**parsed_data)
+    # Process ignore patterns
+    ignore = towncrier_config.get("ignore")
+
+    # Process issue pattern
+    issue_pattern = towncrier_config.get("issue_pattern", "")
+
+    return Config(
+        sections=sections,
+        types=types,
+        template=template,
+        start_string=start_string,
+        package=package,
+        package_dir=package_dir,
+        single_file=single_file,
+        filename=filename,
+        directory=directory,
+        version=version,
+        name=name,
+        title_format=title_format,
+        issue_format=issue_format,
+        underlines=underlines,
+        wrap=wrap,
+        all_bullets=all_bullets,
+        orphan_prefix=orphan_prefix,
+        create_eof_newline=create_eof_newline,
+        create_add_extension=create_add_extension,
+        ignore=ignore,
+        issue_pattern=issue_pattern,
+    )
 
 
 def _pkg_file_exists(pkg: str, file: str) -> bool:
