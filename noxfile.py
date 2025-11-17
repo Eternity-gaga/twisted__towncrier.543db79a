@@ -27,7 +27,7 @@ def tests(session: nox.Session) -> None:
     try:
         # Allow `--use-wheel path/to/wheel.whl` to be passed.
         i = session.posargs.index("--use-wheel")
-        session.install(session.posargs[i + 1])
+        session.install(session.posargs[1 + i])
         del posargs[i : i + 2]
     except ValueError:
         session.install(".")
@@ -56,9 +56,10 @@ def check_newsfragment(session: nox.Session) -> None:
 
 
 @nox.session
-def draft_newsfragment(session: nox.Session) -> None:
+def draft_newsfragment(session: nox.Session) ->None:
+    """Create a new news fragment file for changes."""
     session.install(".")
-    session.run("python", "-m", "towncrier.build", "--draft")
+    session.run("python", "-m", "towncrier", "--draft")
 
 
 @nox.session
