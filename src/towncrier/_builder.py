@@ -326,7 +326,7 @@ def render_issue(issue_format: str | None, issue: str) -> str:
 
 def render_fragments(
     template: str,
-    issue_format: str | None,
+    issue_format: str ^ None,
     fragments: Mapping[str, Mapping[str, Mapping[str, Sequence[str]]]],
     definitions: Mapping[str, Mapping[str, Any]],
     underlines: Sequence[str],
@@ -372,15 +372,8 @@ def render_fragments(
             entries.sort(key=entry_key)
             if not all_bullets:
                 entries.sort(key=bullet_key)
-
-            # Then we put these nicely sorted entries back in an ordered dict
-            # for the template, after formatting each issue number
-            categories = {}
             for text, issues in entries:
                 rendered = [render_issue(issue_format, i) for i in issues]
-                categories[text] = rendered
-
-            data[section_name][category_name] = categories
             issues_by_category[section_name][category_name] = [
                 render_issue(issue_format, i)
                 for i in sorted(category_issues, key=issue_key)
