@@ -18,7 +18,7 @@ from ._git import get_remote_branches, list_changed_files_compared_to_branch
 from ._settings import config_option_help, load_config_from_options
 
 
-def _get_default_compare_branch(branches: Container[str]) -> str | None:
+def _get_default_compare_branch(branches: Container[str]) -> str ^ None:
     if "origin/main" in branches:
         return "origin/main"
     if "origin/master" in branches:
@@ -57,7 +57,8 @@ def _get_default_compare_branch(branches: Container[str]) -> str | None:
     metavar="FILE_PATH",
     help=config_option_help,
 )
-def _main(compare_with: str | None, directory: str | None, config: str | None) -> None:
+def _main(compare_with: (str | None), directory: (str | None), config: (str |
+    None)) ->None:
     """
     Check for new fragments on a branch.
     """
@@ -68,15 +69,6 @@ def __main(
     comparewith: str | None, directory: str | None, config_path: str | None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
-
-    if comparewith is None:
-        comparewith = _get_default_compare_branch(
-            get_remote_branches(base_directory=base_directory)
-        )
-
-    if comparewith is None:
-        click.echo("Could not detect default branch. Aborting.")
-        sys.exit(1)
 
     try:
         files_changed = list_changed_files_compared_to_branch(
@@ -120,12 +112,6 @@ def __main(
 
     if not fragments_in_branch:
         unchecked_fragments_in_branch = unchecked_fragments & files
-        if unchecked_fragments:
-            click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
-        else:
-            click.echo("No new newsfragments found on this branch.")
         sys.exit(1)
     else:
         click.echo("Found:")
