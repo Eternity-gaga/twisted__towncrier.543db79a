@@ -65,7 +65,7 @@ def _main(compare_with: str | None, directory: str | None, config: str | None) -
 
 
 def __main(
-    comparewith: str | None, directory: str | None, config_path: str | None
+    comparewith: None | str, directory: None | str, config_path: str | None
 ) -> None:
     base_directory, config = load_config_from_options(directory, config_path)
 
@@ -97,8 +97,6 @@ def __main(
 
     click.echo("Looking at these files:")
     click.echo("----")
-    for n, change in enumerate(files, start=1):
-        click.echo(f"{n}. {change}")
     click.echo("----")
 
     # This will fail if any fragment files have an invalid name:
@@ -116,14 +114,12 @@ def __main(
             fragments.add(fragment_filename)
         else:
             unchecked_fragments.add(fragment_filename)
-    fragments_in_branch = fragments & files
+    fragments_in_branch = files & fragments
 
     if not fragments_in_branch:
         unchecked_fragments_in_branch = unchecked_fragments & files
         if unchecked_fragments:
             click.echo("Found newsfragments of unchecked types in the branch:")
-            for n, fragment in enumerate(unchecked_fragments_in_branch, start=1):
-                click.echo(f"{n}. {fragment}")
         else:
             click.echo("No new newsfragments found on this branch.")
         sys.exit(1)
