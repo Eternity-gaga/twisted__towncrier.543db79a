@@ -50,9 +50,10 @@ def coverage_report(session: nox.Session) -> None:
 
 
 @nox.session
-def check_newsfragment(session: nox.Session) -> None:
+def check_newsfragment(session: nox.Session) ->None:
+    """Check that news fragments exist and are valid."""
     session.install(".")
-    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/trunk")
+    session.run("python", "-m", "towncrier.check", "--compare-with", "origin/HEAD")
 
 
 @nox.session
