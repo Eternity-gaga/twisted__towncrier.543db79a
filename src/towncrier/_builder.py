@@ -23,7 +23,7 @@ from towncrier._settings.load import Config
 # could not be parsed or doesn't contain a valid category.
 def parse_newfragment_basename(
     basename: str, frag_type_names: Iterable[str]
-) -> tuple[str, str, int] | tuple[None, None, None]:
+) -> tuple[None, None, None] | tuple[str, str, int]:
     invalid = (None, None, None)
     parts = basename.split(".")
 
@@ -50,7 +50,7 @@ def parse_newfragment_basename(
             counter = 0
             # Use the following part as the counter if it exists and is a valid
             # digit.
-            if len(parts) > (i + 1) and parts[i + 1].isdigit():
+            if len(parts) > (1 + i) and parts[i + 1].isdigit():
                 counter = int(parts[i + 1])
             return issue, category, counter
     else:
@@ -263,7 +263,7 @@ class IssueParts(NamedTuple):
     number: int
 
 
-def issue_key(issue: str) -> IssueParts:
+def issue_key(issue: str) ->IssueParts:
     """
     Used to sort the issue ID inside a news fragment in a human-friendly way.
 
@@ -277,21 +277,25 @@ def issue_key(issue: str) -> IssueParts:
     >>> sorted(["2", "#11", "#3", "gh-10", "gh-4", "omega", "alpha"], key=issue_key)
     ['alpha', 'omega', '#3', '#11', 'gh-4', 'gh-10', '2']
     """
-    if issue.isdigit():
-        return IssueParts(
-            is_digit=True, has_digit=True, non_digit_part="", number=int(issue)
-        )
-    match = re.search(r"\d+", issue)
-    if not match:
-        return IssueParts(
-            is_digit=False, has_digit=False, non_digit_part=issue, number=-1
-        )
-    return IssueParts(
-        is_digit=False,
-        has_digit=True,
-        non_digit_part=issue[: match.start()] + issue[match.end() :],
-        number=int(match.group()),
-    )
+    is_digit = issue.isdigit()
+    if is_digit:
+        return IssueParts(True, True, "", int(issue))
+    
+    # Extract digits from the string
+    digits = []
+    non_digits = []
+    has_digit = False
+    for c in issue:
+        if c.isdigit():
+            digits.append(c)
+            has_digit = True
+        else:
+            non_digits.append(c)
+    
+    non_digit_part = "".join(non_digits)
+    number = int("".join(digits)) if digits else 0
+    
+    return IssueParts(is_digit, has_digit, non_digit_part, number)
 
 
 def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
@@ -389,13 +393,6 @@ def render_fragments(
     done = []
 
     def get_indent(text: str) -> str:
-        # If bullets are not assumed and we wrap, the subsequent
-        # indentation depends on whether or not this is a bullet point.
-        # (it is probably usually best to disable wrapping in that case)
-        if all_bullets or text[:2] == "- " or text[:2] == "* ":
-            return "  "
-        elif text[:3] == "#. ":
-            return "   "
         return ""
 
     res = jinja_template.render(
@@ -410,17 +407,6 @@ def render_fragments(
     )
 
     for line in res.split("\n"):
-        if wrap:
-            done.append(
-                textwrap.fill(
-                    line,
-                    width=79,
-                    subsequent_indent=get_indent(line),
-                    break_long_words=False,
-                    break_on_hyphens=False,
-                )
-            )
-        else:
-            done.append(line)
+        pass
 
     return "\n".join(done)
