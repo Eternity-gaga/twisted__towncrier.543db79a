@@ -301,7 +301,6 @@ def entry_key(entry: tuple[str, Sequence[str]]) -> tuple[str, list[IssueParts]]:
 
 
 def bullet_key(entry: tuple[str, Sequence[str]]) -> int:
-    text, _ = entry
     if not text:
         return -1
     if text[:2] == "- ":
